@@ -11,4 +11,4 @@
 	 composer install   
      php artisan migrate
 ## Configuration
-    .env.example - copy to .envs
+    .env.example - copy to .env
