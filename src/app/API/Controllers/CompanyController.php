@@ -76,8 +76,34 @@ class CompanyController extends Controller
    * @param mixed $data
    * @return string
    */
-  public static function getHash($data)
+  public function getHash($data)
   {
     return md5($data['edrpou'] . $data['name'] . $data['address']);
+  }
+
+  public function show($id)
+  {
+    $company = Company::find($id);
+
+    if (!$company) {
+      return response()->json([
+        'message' => 'Company not found'
+      ], 404);
+    }
+
+    return response()->json($company);
+  }
+
+  public function versions($edrpou)
+  {
+    $company = Company::firstWhere(['edrpou' => $edrpou]);
+
+    if (!$company) {
+      return response()->json([
+        'message' => 'Company not found'
+      ], 404);
+    }
+
+    return response()->json($company->versions()->get());
   }
 }
