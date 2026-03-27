@@ -1,11 +1,14 @@
-## Docker
+## Docker    
     ## docker compose up -d
     ./local.sh start 
-
+    ## docker compose down
+    ./local.sh stop
+    ## docker compose restart
+    ./local.sh restart
+    ## shh
+    ./local.sh ssh
 ## Installation
-	 composer install
-   ## Filament Installation
- 		php artisan make:filament-user
-## Deploy
-
+	 composer install   
+     php artisan migrate
 ## Configuration
+    .env.example - copy to .envs
