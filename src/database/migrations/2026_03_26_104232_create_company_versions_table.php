@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('company_id');
             $table->integer('version');
-            $table->jsonb('data');
+            $table->text('data');
 
             $table->timestamps();
         });

@@ -5,6 +5,7 @@ namespace App\API\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Company;
 use App\Services\VersionService;
+use Illuminate\Support\Facades\Validator;
 
 class CompanyController extends Controller
 {
@@ -18,13 +19,27 @@ class CompanyController extends Controller
    */
   public function store(Request $request)
   {
+    $validator = Validator::make($request->all(), [
+      'edrpou' => 'required|string|max:10',
+      'address' => 'required|string',
+      'name' => 'required|string|max:255',
+    ]);
+
+
+    if ($validator->fails()) {
+      return response()->json([
+        'message' => 'The given data was invalid.',
+        'errors' => $validator->errors()
+      ], 422);
+    }
+
     $versionService = new VersionService("company");
     $company = Company::firstWhere(['edrpou' => $request->edrpou]);
 
     if (!$company) {
-      
+
       $company = Company::create((array) $request->all());
-      
+
       $versionService->createVersion('company_id', $request->all(), $company->id);
 
       return response()->json([
@@ -32,19 +47,17 @@ class CompanyController extends Controller
         'company_id' => $company->id,
         'version' => $versionService->getLastVersion(),
       ]);
-
     } else {
 
       if ($this->getHash($request->all()) == $this->getHash($company)) {
 
-        $company->update((array) $request->all());        
+        $company->update((array) $request->all());
 
         return response()->json([
           'status' => self::STATUS[2],
           'company_id' => $company->id,
           'version' => $versionService->getLastVersion()
         ]);
-
       } else {
 
         $company->update((array) $request->all());
@@ -56,7 +69,6 @@ class CompanyController extends Controller
           'version' => $versionService->getLastVersion()
         ]);
       }
-      
     }
   }
   /**
@@ -65,7 +77,7 @@ class CompanyController extends Controller
    * @return string
    */
   public static function getHash($data)
-  {    
+  {
     return md5($data['edrpou'] . $data['name'] . $data['address']);
   }
 }
